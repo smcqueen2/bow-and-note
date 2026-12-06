@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import Icon from './components/Icon.jsx';
 import PlayAlongRoom from './components/PlayAlongRoom.jsx';
 import PracticeRoom from './components/PracticeRoom.jsx';
+import ViolinTuner from './components/ViolinTuner.jsx';
 import { readScore } from './music/musicXml.js';
 import { DEFAULT_SAMPLE, SAMPLES } from './music/samples.js';
 import { DEFAULT_SETTINGS } from './practice/waitForNote.js';
@@ -77,7 +78,9 @@ export default function App() {
         <nav className="practice-mode" aria-label="Practice mode">
           <button type="button" aria-pressed={mode === 'wait'} onClick={() => setMode('wait')}>Wait for note</button>
           <button type="button" aria-pressed={mode === 'play'} onClick={() => setMode('play')}>Play-along</button>
+          <button type="button" aria-pressed={mode === 'tuner'} onClick={() => setMode('tuner')}>Tuner</button>
         </nav>
+        {mode === 'tuner' && <ViolinTuner />}
         <PlayAlongRoom active={mode === 'play'} currentScore={exercise ? { exercise, partId } : null} />
         {mode === 'wait' && <>
           <section className="hero" aria-labelledby="page-title">

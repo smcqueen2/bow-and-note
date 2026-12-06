@@ -15,6 +15,12 @@ Open [http://localhost:5173/](http://localhost:5173/) or the URL printed by Vite
 
 Microphone access works on localhost and HTTPS. For an Android phone or tablet, use an HTTPS deployment. An HTTP URL pointing to a laptop’s LAN address can show the score and run the simulator, but browsers generally require a secure context for microphone capture. [MDN getUserMedia reference](https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getUserMedia)
 
+## Tune the violin
+
+Open **Tuner** and select **Start microphone**. Bow or pluck one open string at a time. **Auto** identifies a pitch near G3, D4, A4, or E5. Select a string to lock onto it and measure a larger deviation.
+
+The meter shows how far the note is flat or sharp in cents. The tuner uses standard tuning with A4 set to 440 Hz and shows **In tune** within 5 cents. It waits for a steady pitch and clears the reading when the sound fades. Switching to a practice mode releases the microphone.
+
 ## Try timed Play-along
 
 1. Open **Play-along**. The MusicXML **Four-string warm-up** demo opens with the highway, upright fingerboard and scrolling score. Choose **Open strings** to practise the four open pitches or **Violin melody** for low and high finger placements, a tempo change, triplets, and repeated attacks.

@@ -1,0 +1,86 @@
+.tuner { max-width: 650px; margin-inline: auto; }
+.tuner-heading { margin-bottom: 22px; }
+.tuner-heading h1 {
+  font-size: clamp(2rem, 5vw, 3.25rem);
+  line-height: 1.05;
+  letter-spacing: -.05em;
+}
+.tuner-heading p { margin-top: 8px; color: var(--muted); }
+
+.tuner-card { display: grid; gap: 19px; padding: clamp(12px, 3vw, 24px); }
+.tuner-strings {
+  position: relative;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.tuner-strings legend { margin-bottom: 8px; padding: 0; font-size: .88rem; font-weight: 700; }
+.tuner-reference { position: absolute; top: -1.7rem; right: 0; font-size: .83rem; color: var(--muted); }
+.tuner-choices { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.tuner-choice { position: relative; min-width: 0; cursor: pointer; }
+.tuner-choice input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.tuner-choice span {
+  display: grid;
+  min-height: 44px;
+  place-items: center;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  font-size: .9rem;
+  font-weight: 700;
+}
+.tuner-choice input:checked + span { color: var(--purple-dark); background: var(--purple-light); border-color: #cdb9f4; }
+.tuner-choice input:focus-visible + span { outline: 3px solid #9576e0; outline-offset: 2px; }
+
+.tuner-display {
+  --meter-ink: #cebcff;
+  display: grid;
+  gap: 16px;
+  padding: clamp(14px, 3vw, 24px);
+  border: 1px solid #38304e;
+  border-radius: 14px;
+  background: #211b34;
+  color: #faf6ff;
+}
+.tuner-display[data-direction="in-tune"] { --meter-ink: #a7ecb7; }
+.tuner-reading { display: flex; justify-content: space-between; align-items: end; gap: 10px; }
+.tuner-pitch, .tuner-offset { display: grid; gap: 3px; min-width: 0; }
+.tuner-pitch strong { font-size: clamp(2.2rem, 8vw, 3.6rem); line-height: .98; letter-spacing: -.045em; }
+.tuner-pitch span, .tuner-offset span { font-size: .81rem; color: #e3d8f2; }
+.tuner-offset { text-align: right; font-variant-numeric: tabular-nums; }
+.tuner-offset strong { color: var(--meter-ink); font-size: clamp(1.22rem, 4vw, 1.8rem); line-height: 1.15; }
+
+.tuner-meter { margin-inline: 4px; padding-block: 8px; }
+.tuner-meter-track {
+  position: relative;
+  height: 8px;
+  border-radius: 8px;
+  background: linear-gradient(to right, #655186, #564666 45%, #416453 45%, #416453 55%, #564666 55%, #655186);
+}
+.tuner-meter-center {
+  position: absolute;
+  inset-block: -4px;
+  left: 50%;
+  width: 1px;
+  background: #cae0d0;
+}
+.tuner-meter-needle {
+  position: absolute;
+  inset-block: -6px;
+  width: 4px;
+  border-radius: 3px;
+  background: var(--meter-ink);
+  box-shadow: 0 0 0 2px #211b34;
+  transform: translateX(-50%);
+}
+.tuner-meter-labels { display: flex; justify-content: space-between; color: #e3d8f2; font-size: .78rem; }
+.tuner-guidance { min-height: 1.3em; color: var(--meter-ink); font-weight: 650; }
+.tuner-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.tuner-privacy { color: var(--muted); font-size: .84rem; }
+.tuner-card .inline-message { margin: 0; }
+
+@media (max-width: 380px) {
+  .tuner-heading { margin-bottom: 15px; }
+  .tuner-card { gap: 14px; }
+  .tuner-choices { gap: 4px; }
+}

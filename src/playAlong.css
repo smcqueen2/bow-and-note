@@ -132,6 +132,10 @@
 .highway-check, .highway-loop label { display: inline-flex; align-items: center; gap: 5px; }
 .highway-loop button span { color: #625677; font-variant-numeric: tabular-nums; }
 
+@media (max-width: 380px) {
+  .practice-mode button { min-height: 44px; padding-inline: 9px; white-space: nowrap; }
+}
+
 @media (max-width: 520px) {
   .practice-mode { margin-bottom: 17px; }
   .playalong-heading .button, .highway-loop .button { padding-inline: 9px; }
