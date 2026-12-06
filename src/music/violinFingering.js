@@ -30,9 +30,10 @@ const FIRST_POSITION = [
  * Find a first-position fingering in standard tuning, using the highest eligible string.
  * Score markings constrain that choice. Rests and pitches without a match have no cue.
  * @param {import('./musicXml.js').ScoreEvent} event
+ * @param {boolean} useSpelling Prefer a compatible placement based on the written note name.
  * @returns {FingerCue|null}
  */
-export function getViolinFingering(event) {
+export function getViolinFingering(event, useSpelling = false) {
   if (event?.kind !== 'note') return null;
   const { finger, stringNumber } = event.fingering ?? {};
 
@@ -40,7 +41,12 @@ export function getViolinFingering(event) {
     const string = VIOLIN_STRINGS[index];
     if (stringNumber !== undefined && string.number !== stringNumber) continue;
     const semitones = event.midi - string.midi;
-    const placement = FIRST_POSITION[semitones]?.find((candidate) => finger === undefined || candidate.finger === finger);
+    const candidates = FIRST_POSITION[semitones];
+    const names = 'CDEFGAB';
+    const writtenFinger = (names.indexOf(event.label?.[0]) - names.indexOf(string.name) + 7) % 7;
+    const preferred = finger ?? (useSpelling && candidates?.length > 1 ? writtenFinger : undefined);
+    const placement = candidates?.find((candidate) => preferred === undefined || candidate.finger === preferred)
+      ?? (finger === undefined ? candidates?.[0] : undefined);
     if (placement) {
       return {
         ...placement, string: string.name, semitones, marked: Boolean(event.fingering),

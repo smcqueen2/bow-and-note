@@ -1,0 +1,139 @@
+.practice-mode {
+  display: flex;
+  gap: 4px;
+  width: fit-content;
+  max-width: 100%;
+  margin-bottom: 24px;
+  padding: 4px;
+  border: 1px solid #e5deee;
+  border-radius: 10px;
+  background: #f2edf8;
+}
+.practice-mode button {
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: #554667;
+  font: inherit;
+  font-size: .9rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+.practice-mode button[aria-pressed="true"] {
+  background: #fff;
+  box-shadow: 0 1px 3px #24153022;
+  color: #42276c;
+}
+
+.playalong { max-width: 980px; margin-inline: auto; }
+.playalong-heading, .playalong-track, .playalong-source-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 18px;
+}
+.playalong-heading, .playalong-track { justify-content: space-between; }
+.playalong-heading h1 {
+  margin: 0;
+  color: #261c3a;
+  font-size: clamp(2rem, 5vw, 3.25rem);
+  line-height: 1;
+  letter-spacing: -.05em;
+}
+.playalong-heading p { margin: 10px 0 0; color: #5f5470; }
+.playalong-source-buttons { gap: 8px; }
+.playalong-track { margin-block: 25px 12px; }
+.playalong-track h2 { margin: 0; font-size: clamp(1.14rem, 3vw, 1.45rem); overflow-wrap: anywhere; }
+.playalong-track label, .highway-speed { display: flex; gap: 8px; align-items: center; }
+.playalong-track label { min-width: 0; font-size: .88rem; font-weight: 650; }
+.playalong-track label span { flex-shrink: 0; }
+.playalong-track select, .highway-speed select {
+  min-width: 0;
+  max-width: 100%;
+  padding: 6px 9px;
+  border: 1px solid #e5deee;
+  border-radius: 7px;
+  background: white;
+  color: inherit;
+  font: inherit;
+}
+
+.playalong-board {
+  --cue-color: #e6dcff;
+  display: grid;
+  overflow: hidden;
+  background: #18182a;
+  color: #eeeaff;
+  border: 1px solid #343047;
+  border-radius: 18px;
+}
+.highway-toolbar, .highway-controls {
+  padding: 12px clamp(12px, 3vw, 24px);
+  background: #1f1e34;
+}
+.highway-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #343047;
+  min-height: 53px;
+}
+.highway-cue { display: flex; flex-wrap: wrap; gap: 10px; align-items: baseline; }
+.highway-cue strong { color: var(--cue-color); font-size: 1.15rem; }
+.highway-legend, .highway-cue span, .highway-seek { color: #d8ccee; font-size: .85rem; }
+.highway-stage {
+  position: relative;
+  height: clamp(260px, 39vw, 420px);
+  background: radial-gradient(ellipse at 50% 17%, #333053 0%, #18182a 61%);
+}
+.highway-stage canvas { display: block; width: 100%; height: 100%; }
+.highway-count {
+  position: absolute;
+  top: 45%;
+  left: 50%;
+  translate: -50% -50%;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: #201d36;
+  border: 1px solid #e4cbff;
+  color: #ffdf9f;
+  font-weight: 750;
+  font-size: 2.25rem;
+}
+.highway-controls { border-top: 1px solid #343047; }
+.highway-seek { display: flex; align-items: center; gap: 10px; font-variant-numeric: tabular-nums; }
+.highway-seek .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.highway-seek input { min-width: 0; flex: 1; }
+.playalong input { accent-color: #9f71e8; }
+.highway-buttons, .highway-loop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-top: 12px;
+}
+.highway-buttons label, .highway-loop label { font-size: .9rem; }
+.playalong .highway-play { min-width: 90px; background: #ffd58a; color: #251a16; }
+.playalong .highway-play:hover { background: #ffe3ae; }
+.playalong .highway-secondary, .highway-speed select { border-color: #5e5678; background: #302a45; color: #f3eaff; }
+.highway-check, .highway-loop label { display: inline-flex; align-items: center; gap: 5px; }
+.highway-loop button span { color: #625677; font-variant-numeric: tabular-nums; }
+
+@media (max-width: 520px) {
+  .practice-mode { margin-bottom: 17px; }
+  .playalong-heading .button, .highway-loop .button { padding-inline: 9px; }
+  .highway-stage { height: 270px; }
+}

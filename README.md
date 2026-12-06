@@ -15,6 +15,17 @@ Open [http://localhost:5173/](http://localhost:5173/) or the URL printed by Vite
 
 Microphone access works on localhost and HTTPS. For an Android phone or tablet, use an HTTPS deployment. An HTTP URL pointing to a laptop’s LAN address can show the score and run the simulator, but browsers generally require a secure context for microphone capture. [MDN getUserMedia reference](https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getUserMedia)
 
+## Try timed Play-along
+
+1. Open **Play-along**. The original **Four-string warm-up** demo has two selectable MIDI tracks. Choose **Open strings** for the four open pitches or **Violin melody** for low and high finger placements, a tempo change, triplets, and repeated attacks.
+2. Press **Play**. Follow the note to the hit line on the labelled G, D, A, or E lane. Zero is open, L is low, and H is high. A trailing line shows how long to hold the note. Use **Speed** to practise at 50%, 75%, or the written speed.
+3. To repeat a passage, move the playback slider and press **Set start**, then move it to the end and press **Set end**. Turn on **Loop section**. **Restart** takes you to the section start or the start of the score. The optional count-in plays three one-second clicks.
+4. Select **Use current exercise** to use the score last opened in **Wait for note**, or **Import MIDI or MusicXML** to select a local file. Choose its melody track or part. The [original demo MIDI](public/samples/four-string-warm-up.mid) also works as a local import. Playback runs in the browser with Web Audio.
+
+Play-along accepts standard type 0 or 1 MIDI with ticks-per-quarter timing and uncompressed partwise MusicXML up to 2 MB. MusicXML follows the selected single-voice part in printed order and uses numeric tempo changes or 120 BPM when absent. For polyphonic MIDI, notes still sound and overlapping notes have no finger cue. Finger cues cover common first-position stops in standard tuning and honour playable MusicXML fingering marks. The reference audio uses a triangle-wave synth at the original pitch. Direct Guitar Pro import, synced notation and fingerboard, and MP4 export are later milestones.
+
+The playable timeline, Web Audio transport and Canvas renderer live in `src/playAlong/`. The renderer takes an explicit source time for reuse in a future video composition. MIDI parsing uses [@tonejs/midi](https://github.com/Tonejs/Midi), loaded when requested. Its [licence notices](public/licenses/play-along.txt) are included with the static build.
+
 ## Try the school exercises without a violin
 
 1. Open the app. **Under arrest!** opens automatically. Use **School exercises** to pick any of the eight worksheets. For a duet, use **Part** to switch between melody and accompaniment. You can also choose **Import MusicXML** to open a file from your device.

@@ -1,0 +1,107 @@
+import { useState } from 'react';
+import usePlayAlong from '../hooks/usePlayAlong.js';
+import { STRING_COLORS } from '../playAlong/highway.js';
+import { getNotesInRange } from '../playAlong/timeline.js';
+import NoteHighway from './NoteHighway.jsx';
+
+function clockLabel(seconds, precise = false) {
+  const value = Math.max(0, seconds);
+  const minutes = Math.floor(value / 60);
+  const withinMinute = precise ? Math.floor((value % 60) * 10) / 10 : Math.floor(value % 60);
+  return `${minutes}:${precise ? withinMinute.toFixed(1).padStart(4, '0') : String(withinMinute).padStart(2, '0')}`;
+}
+
+export default function PlayAlongPlayer({ timeline }) {
+  const { position, remaining, status, error, currentPosition, play, stop, seek } = usePlayAlong(timeline);
+  const [speed, setSpeed] = useState(1);
+  const [countIn, setCountIn] = useState(false);
+  const [loop, setLoop] = useState({ start: 0, end: timeline.duration, enabled: false });
+  const settings = { speed, countIn: countIn ? 3 : 0, loop: loop.enabled ? loop : null };
+  const waiting = status === 'starting';
+  const time = Math.max(0, position);
+  const playhead = Math.min(time, timeline.duration);
+  const current = remaining ? [] : getNotesInRange(timeline, position, position);
+  const active = current.length === 1 ? current[0] : null;
+  const cue = active?.fingeringCue;
+
+  function updateLoop(next) {
+    setLoop(next);
+    if (status === 'playing') seek(currentPosition(), { ...settings, loop: next.enabled ? next : null });
+  }
+
+  function markBoundary(boundary) {
+    const separation = Math.min(0.1, timeline.duration);
+    const now = Math.min(timeline.duration, Math.max(0, currentPosition()));
+    const point = boundary === 'start'
+      ? Math.min(now, loop.end - separation)
+      : Math.max(now, loop.start + separation);
+    updateLoop({ ...loop, [boundary]: point });
+  }
+
+  function restart() {
+    const at = loop.enabled ? loop.start : 0;
+    if (status === 'playing') void play(settings, at);
+    else stop(at);
+  }
+
+  function changeSpeed(event) {
+    const next = Number(event.target.value);
+    setSpeed(next);
+    if (status === 'playing') seek(currentPosition(), { ...settings, speed: next });
+  }
+
+  return (
+    <>
+      <div className="playalong-board">
+        <div className="highway-toolbar">
+          <div className="highway-cue" style={cue ? { '--cue-color': STRING_COLORS[cue.string] } : undefined}>
+            {active ? <><strong>{active.label}</strong><span>{cue ? `${cue.string} string · ${cue.label}` : 'Fingering unavailable'}</span></>
+              : <span>{remaining ? 'Get ready' : current.length ? 'Overlapping notes' : status === 'playing' ? 'Rest' : 'Ready to play'}</span>}
+          </div>
+          <span className="highway-legend">0 open · L low · H high</span>
+        </div>
+        <NoteHighway timeline={timeline} position={position} speed={speed} remaining={remaining}
+          stopAt={settings.loop?.end} />
+        <div className="highway-controls">
+          <label className="highway-seek">
+            <span className="sr-only">Playback position</span>
+            <span aria-hidden="true">{clockLabel(playhead)}</span>
+            <input type="range" min="0" max={timeline.duration} step="any" value={playhead}
+              aria-valuetext={clockLabel(playhead, true)} disabled={waiting}
+              onChange={(event) => seek(Number(event.target.value), settings)} />
+            <span aria-hidden="true">{clockLabel(timeline.duration)}</span>
+          </label>
+          <div className="highway-buttons">
+            <button type="button" className="button highway-play" disabled={waiting}
+              onClick={() => status === 'playing' ? stop() : void play(settings)}>
+              {waiting ? 'Opening audio…' : status === 'playing' ? 'Pause' : 'Play'}
+            </button>
+            <button type="button" className="button highway-secondary" onClick={restart} disabled={waiting}>Restart</button>
+            <label className="highway-speed">
+              <span>Speed</span>
+              <select value={speed} onChange={changeSpeed} disabled={waiting}>
+                <option value="0.5">50%</option>
+                <option value="0.75">75%</option>
+                <option value="1">100%</option>
+              </select>
+            </label>
+            <label className="highway-check"><input type="checkbox" checked={countIn} disabled={waiting}
+              onChange={(event) => setCountIn(event.target.checked)} /> 3-second count-in</label>
+          </div>
+        </div>
+      </div>
+      <div className="highway-loop">
+        <label><input type="checkbox" checked={loop.enabled} disabled={waiting || timeline.duration < 0.1}
+          onChange={(event) => updateLoop({ ...loop, enabled: event.target.checked })} /> Loop section</label>
+        <button className="button button-outline" type="button" onClick={() => markBoundary('start')} disabled={waiting}>
+          Set start <span>{clockLabel(loop.start, true)}</span>
+        </button>
+        <button className="button button-outline" type="button" onClick={() => markBoundary('end')} disabled={waiting}>
+          Set end <span>{clockLabel(loop.end, true)}</span>
+        </button>
+      </div>
+      {error && <p className="inline-message load-error" role="alert">{error}</p>}
+      {timeline.warnings.map((warning) => <p className="inline-message" key={warning}>{warning}</p>)}
+    </>
+  );
+}

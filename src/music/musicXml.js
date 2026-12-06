@@ -126,8 +126,36 @@ function readFingering(note) {
   return finger !== undefined || stringNumber !== undefined ? { finger, stringNumber } : undefined;
 }
 
+const METRONOME_BEATS = { whole: 4, half: 2, quarter: 1, eighth: 0.5, '16th': 0.25, '32nd': 0.125 };
+
+function readTempo(entry, quarter, divisions, fail) {
+  if (!['sound', 'direction'].includes(entry.localName)) return null;
+  const sound = entry.localName === 'sound' ? entry : child(entry, 'sound');
+  const directionOffset = entry.localName === 'direction' ? child(entry, 'offset') : null;
+  let bpm;
+  let offset;
+  if (sound?.hasAttribute('tempo')) {
+    bpm = Number(sound.getAttribute('tempo'));
+    offset = child(sound, 'offset') ?? (directionOffset?.getAttribute('sound') === 'yes' ? directionOffset : null);
+  } else {
+    const marking = descendants(entry, 'metronome')[0];
+    if (!marking || !value(marking, 'per-minute')) return null;
+    // Numeric beat-unit markings are useful when the exporter omits the sounding tempo.
+    const unit = METRONOME_BEATS[value(marking, 'beat-unit')];
+    if (!unit) return null;
+    const dots = children(marking, 'beat-unit-dot').length;
+    bpm = Number(value(marking, 'per-minute')) * unit * (2 - 0.5 ** dots);
+    if (!Number.isFinite(bpm)) return null;
+    offset = directionOffset;
+  }
+  if (!Number.isFinite(bpm) || bpm <= 0) throw fail('Playback tempo must be a positive number.');
+  const shift = offset ? Number(offset.textContent) / divisions : 0;
+  if (!Number.isFinite(shift) || quarter + shift < -1e-9) throw fail('Invalid tempo offset.');
+  return { quarter: Math.max(0, quarter + shift), bpm };
+}
+
 /** Extract the written sequence for a single, non-transposing voice on one staff. */
-export function extractPart(document) {
+export function extractPart(document, { timed = false } = {}) {
   const part = child(document.documentElement, 'part');
   const unsupported = [
     [['chord'], 'Chords and double stops are unsupported. Choose a part with one note at a time.'],
@@ -161,6 +189,8 @@ export function extractPart(document) {
   }
 
   const events = [];
+  const tempoChanges = [];
+  let quarter = 0;
   let visualIndex = 0;
   let divisions;
   let openTie;
@@ -175,6 +205,10 @@ export function extractPart(document) {
           if (!Number.isFinite(divisions) || divisions <= 0) throw fail('Invalid divisions value.');
         }
       }
+      if (timed) {
+        const tempo = readTempo(entry, quarter, divisions, fail);
+        if (tempo) tempoChanges.push(tempo);
+      }
       if (entry.localName !== 'note') return;
 
       const duration = Number(value(entry, 'duration'));
@@ -182,6 +216,7 @@ export function extractPart(document) {
         throw fail('Each note or rest needs a positive duration and a divisions value.');
       }
       const durationQuarters = duration / divisions;
+      if (timed) quarter += durationQuarters;
       const position = { visualIndex, visualCount: 1, measureIndex, measureNumber, durationQuarters };
       visualIndex += 1;
       if (child(entry, 'rest')) {
@@ -208,8 +243,8 @@ export function extractPart(document) {
   if (openTie) throw new Error('The final tie is missing its continuation.');
   const noteCount = events.filter(({ kind }) => kind === 'note').length;
   if (!noteCount) throw new Error('This part needs at least one pitched note.');
-  if (events.some(({ frequency }) => frequency < DETECTION_RANGE.min || frequency > DETECTION_RANGE.max)) {
+  if (!timed && events.some(({ frequency }) => frequency < DETECTION_RANGE.min || frequency > DETECTION_RANGE.max)) {
     warnings.push('Some pitches are outside the detection range. Use Next for those notes.');
   }
-  return { events, visualCount: visualIndex, noteCount, warnings };
+  return { events, visualCount: visualIndex, noteCount, warnings, ...(timed && { tempoChanges }) };
 }
