@@ -86,7 +86,7 @@
 .highway-legend, .highway-cue span, .highway-seek { color: #d8ccee; font-size: .85rem; }
 .highway-stage {
   position: relative;
-  height: clamp(260px, 39vw, 420px);
+  height: clamp(262px, 34vw, 356px);
   background: radial-gradient(ellipse at 50% 17%, #333053 0%, #18182a 61%);
 }
 .highway-stage canvas { display: block; width: 100%; height: 100%; }
@@ -135,5 +135,76 @@
 @media (max-width: 520px) {
   .practice-mode { margin-bottom: 17px; }
   .playalong-heading .button, .highway-loop .button { padding-inline: 9px; }
-  .highway-stage { height: 270px; }
+}
+
+.playalong-visuals {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(148px, 25%);
+}
+.playalong-fingerboard {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 12px;
+  border-left: 1px solid #3d3654;
+  background: #221e35;
+}
+.playalong-fingerboard h3 {
+  margin: 0;
+  color: #ede6ff;
+  font-size: .94rem;
+}
+.playalong-fingerboard .fingerboard {
+  width: 100%;
+  max-width: 11rem;
+  background: #17182a;
+  border-color: #544964;
+}
+.playalong-fingerboard .fingerboard-lanes { height: clamp(167px, 28vw, 233px); }
+.playalong-fingerboard .fingering-marker { box-shadow: 0 0 0 2px #17182a; }
+
+.playalong-score { min-width: 0; margin-top: 12px; padding: 11px 13px 12px; }
+.playalong-score h3 { margin: 0; font-size: 1rem; }
+.playalong-score-hint { margin: 10px 0 0; color: #615572; font-size: .875rem; }
+.score-viewport-timed { margin-top: 7px; min-height: 0; }
+.score-viewport-timed .score-canvas { padding-top: 32px; }
+.score-fingerings { position: absolute; inset: 0; pointer-events: none; }
+.score-fingerings span {
+  position: absolute;
+  top: 7px;
+  min-width: 18px;
+  padding: 1px 4px;
+  border-radius: 4px;
+  color: #201a2d;
+  font-size: .75rem;
+  font-weight: 750;
+  text-align: center;
+  transform: translateX(-50%);
+}
+.score-playhead {
+  position: absolute;
+  z-index: 1;
+  top: 27px;
+  bottom: 9px;
+  width: 2px;
+  background: #3e55c6;
+  opacity: .8;
+  pointer-events: none;
+  transform: translateX(-50%);
+}
+.score-viewport-timed .current-note .vf-notehead path { fill: #3247a6 !important; }
+
+@media (max-width: 520px) {
+  .playalong-visuals { grid-template-columns: minmax(0, 1fr) minmax(98px, 30%); }
+  .highway-stage { height: 229px; }
+  .playalong-fingerboard { gap: 7px; padding: 7px; }
+  .playalong-fingerboard h3 { font-size: .74rem; }
+  .playalong-fingerboard .fingerboard { padding: 5px 5px 8px 17px; }
+  .playalong-fingerboard .fingerboard-lanes { height: 167px; }
+  .playalong-fingerboard .fingerboard-positions { left: -17px; width: 11px; font-size: .66rem; }
+  .playalong-fingerboard .fingering-marker { width: 18px; height: 18px; font-size: .65rem; }
+  .playalong-fingerboard .fingerboard-letter { font-size: .72rem; }
+  .playalong-score { padding-inline: 8px; }
 }

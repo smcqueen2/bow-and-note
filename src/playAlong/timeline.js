@@ -17,7 +17,7 @@ export function makeTimeline({ events, duration, warnings = [] }) {
   const notes = events
     .filter(({ kind }) => kind === 'note')
     .sort((a, b) => a.start - b.start)
-    .map((note) => ({ ...note, fingeringCue: getViolinFingering(note, note.visualIndex !== undefined) }));
+    .map((note) => ({ ...note, fingeringCue: getViolinFingering(note, { useSpelling: note.visualIndex !== undefined }) }));
   const unsupported = notes.filter(({ fingeringCue }) => !fingeringCue).length;
   const messages = [...warnings];
   if (unsupported) {

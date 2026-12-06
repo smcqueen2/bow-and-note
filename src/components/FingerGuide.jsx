@@ -12,12 +12,13 @@ function positionFor(semitones) {
   return `${NUT + 75 * fraction}%`;
 }
 
-function Fingerboard({ cue, label }) {
+export function Fingerboard({ cue, label, colors, marker = cue?.finger }) {
+  const stringStyle = (name) => colors && { '--string-line': colors[name] };
   return (
     <div className="fingerboard" role="img" aria-label={`Violin fingerboard. ${label}`}>
       <div className="fingerboard-head" aria-hidden="true">
         {VIOLIN_STRINGS.map(({ name }) => (
-          <span className="fingerboard-letter" data-violin-string={name} key={name}>{name}</span>
+          <span className="fingerboard-letter" data-violin-string={name} key={name} style={stringStyle(name)}>{name}</span>
         ))}
       </div>
       <div className="fingerboard-lanes" aria-hidden="true">
@@ -33,9 +34,9 @@ function Fingerboard({ cue, label }) {
         {VIOLIN_STRINGS.map(({ name }) => {
           const active = cue?.string === name;
           return (
-            <div className="fingerboard-lane" data-violin-string={name} key={name}>
+            <div className="fingerboard-lane" data-violin-string={name} key={name} style={stringStyle(name)}>
               <span className="fingerboard-wire" />
-              {active && <strong className="fingering-marker" style={{ top: positionFor(cue.semitones) }}>{cue.finger}</strong>}
+              {active && <strong className="fingering-marker" style={{ top: positionFor(cue.semitones) }}>{marker}</strong>}
             </div>
           );
         })}

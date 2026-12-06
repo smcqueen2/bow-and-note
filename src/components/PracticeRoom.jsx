@@ -32,7 +32,7 @@ export default function PracticeRoom({ exercise, partId, onPart, settings, onSet
     }
   }, [exercise, partId]);
   const events = sequence?.events ?? EMPTY_EVENTS;
-  const cues = useMemo(() => events.map(getViolinFingering), [events]);
+  const cues = useMemo(() => events.map((event) => getViolinFingering(event)), [events]);
   const [scoreStatus, setScoreStatus] = useState({ phase: 'loading', error: '' });
   const [state, setState] = useState(startPractice);
   const onObservation = useCallback((observation) => {

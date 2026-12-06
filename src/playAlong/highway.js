@@ -1,4 +1,4 @@
-import { VIOLIN_STRINGS } from '../music/violinFingering.js';
+import { formatFingerMarker, VIOLIN_STRINGS } from '../music/violinFingering.js';
 import { getNotesInRange } from './timeline.js';
 
 export const STRING_COLORS = { G: '#ffc976', D: '#99e5a1', A: '#87caff', E: '#ff9a94' };
@@ -41,12 +41,6 @@ function text(ctx, label, x, y, size, color) {
   ctx.textBaseline = 'middle';
   ctx.fillStyle = color;
   ctx.fillText(label, x, y);
-}
-
-function markerLabel({ finger, label }) {
-  if (label.startsWith('Low')) return `${finger}L`;
-  if (label.startsWith('High')) return `${finger}H`;
-  return String(finger);
 }
 
 /** Draw one frame at a given source time. Also usable with an offline Canvas 2D context. */
@@ -96,6 +90,6 @@ export function drawHighway(ctx, timeline, position, speed, width, height, stopA
     const marker = point(lane, note.start - position);
     const color = STRING_COLORS[note.fingeringCue.string];
     ellipse(ctx, marker, radius * marker.scale * 0.82, color, '#121427');
-    text(ctx, markerLabel(note.fingeringCue), marker.x, marker.y, radius * marker.scale * 0.78, '#1a1a2b');
+    text(ctx, formatFingerMarker(note.fingeringCue), marker.x, marker.y, radius * marker.scale * 0.78, '#1a1a2b');
   }
 }

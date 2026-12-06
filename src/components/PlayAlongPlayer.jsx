@@ -1,7 +1,10 @@
 import { useState } from 'react';
 import usePlayAlong from '../hooks/usePlayAlong.js';
+import { formatFingerMarker } from '../music/violinFingering.js';
 import { STRING_COLORS } from '../playAlong/highway.js';
 import { getNotesInRange } from '../playAlong/timeline.js';
+import { Fingerboard } from './FingerGuide.jsx';
+import PlayAlongScore from './PlayAlongScore.jsx';
 import NoteHighway from './NoteHighway.jsx';
 
 function clockLabel(seconds, precise = false) {
@@ -11,7 +14,7 @@ function clockLabel(seconds, precise = false) {
   return `${minutes}:${precise ? withinMinute.toFixed(1).padStart(4, '0') : String(withinMinute).padStart(2, '0')}`;
 }
 
-export default function PlayAlongPlayer({ timeline }) {
+export default function PlayAlongPlayer({ timeline, notation }) {
   const { position, remaining, status, error, currentPosition, play, stop, seek } = usePlayAlong(timeline);
   const [speed, setSpeed] = useState(1);
   const [countIn, setCountIn] = useState(false);
@@ -23,6 +26,12 @@ export default function PlayAlongPlayer({ timeline }) {
   const current = remaining ? [] : getNotesInRange(timeline, position, position);
   const active = current.length === 1 ? current[0] : null;
   const cue = active?.fingeringCue;
+  let cueLabel = 'Rest';
+  if (cue) cueLabel = `${cue.string} string · ${cue.label}`;
+  else if (active) cueLabel = 'Fingering unavailable';
+  else if (remaining) cueLabel = 'Get ready';
+  else if (current.length > 1) cueLabel = 'Overlapping notes';
+  else if (playhead >= timeline.duration) cueLabel = 'Finished';
 
   function updateLoop(next) {
     setLoop(next);
@@ -55,13 +64,19 @@ export default function PlayAlongPlayer({ timeline }) {
       <div className="playalong-board">
         <div className="highway-toolbar">
           <div className="highway-cue" style={cue ? { '--cue-color': STRING_COLORS[cue.string] } : undefined}>
-            {active ? <><strong>{active.label}</strong><span>{cue ? `${cue.string} string · ${cue.label}` : 'Fingering unavailable'}</span></>
-              : <span>{remaining ? 'Get ready' : current.length ? 'Overlapping notes' : status === 'playing' ? 'Rest' : 'Ready to play'}</span>}
+            {active && <strong>{active.label}</strong>}
+            <span>{cueLabel}</span>
           </div>
           <span className="highway-legend">0 open · L low · H high</span>
         </div>
-        <NoteHighway timeline={timeline} position={position} speed={speed} remaining={remaining}
-          stopAt={settings.loop?.end} />
+        <div className="playalong-visuals">
+          <NoteHighway timeline={timeline} position={position} speed={speed} remaining={remaining}
+            stopAt={settings.loop?.end} />
+          <section className="playalong-fingerboard" aria-labelledby="playalong-fingerboard-title">
+            <h3 id="playalong-fingerboard-title">Fingerboard</h3>
+            <Fingerboard cue={cue} label={cueLabel} colors={STRING_COLORS} marker={cue && formatFingerMarker(cue)} />
+          </section>
+        </div>
         <div className="highway-controls">
           <label className="highway-seek">
             <span className="sr-only">Playback position</span>
@@ -90,6 +105,8 @@ export default function PlayAlongPlayer({ timeline }) {
           </div>
         </div>
       </div>
+      {notation ? <PlayAlongScore notation={notation} notes={timeline.notes} position={remaining ? -1 : position} />
+        : <p className="playalong-score-hint">Import MusicXML to play along with sheet music.</p>}
       <div className="highway-loop">
         <label><input type="checkbox" checked={loop.enabled} disabled={waiting || timeline.duration < 0.1}
           onChange={(event) => updateLoop({ ...loop, enabled: event.target.checked })} /> Loop section</label>

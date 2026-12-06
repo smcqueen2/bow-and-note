@@ -1,4 +1,5 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { memo, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { formatFingerMarker } from '../music/violinFingering.js';
 
 /** Collect SVG note groups in printed order, independent of OSMD's playback repeat order. */
 function getWrittenNotes(display, events) {
@@ -36,13 +37,19 @@ function revealNote(viewport, noteRect) {
   }
 }
 
+function noteBounds(element) {
+  return (element.querySelector('.vf-notehead') || element).getBoundingClientRect();
+}
+
 /** Render MusicXML with OSMD and overlay the active event from the practice engine. */
-export default function ScoreView({ document, events, index, onStatus }) {
+function ScoreView({ document, events, index, onStatus, fingerings }) {
+  const timed = Boolean(fingerings);
   const viewportRef = useRef(null);
   const canvasRef = useRef(null);
   const notationRef = useRef(null);
   const [notes, setNotes] = useState(null);
   const [highlight, setHighlight] = useState(null);
+  const [labels, setLabels] = useState([]);
 
   useEffect(() => {
     const viewport = viewportRef.current;
@@ -79,7 +86,7 @@ export default function ScoreView({ document, events, index, onStatus }) {
           drawComposer: false,
           drawLyricist: false,
           drawPartNames: false,
-          drawFingerings: true,
+          drawFingerings: !timed,
           autoGenerateMultipleRestMeasuresFromRestMeasures: false,
           renderSingleHorizontalStaffline: true,
           newSystemFromXML: false,
@@ -114,38 +121,62 @@ export default function ScoreView({ document, events, index, onStatus }) {
       cancelAnimationFrame(renderRequest);
       display?.clear();
     };
-  }, [document, events, onStatus]);
+  }, [document, events, onStatus, timed]);
 
   useLayoutEffect(() => {
-    if (!notes) return;
+    if (!notes || !fingerings) return;
+    const canvas = canvasRef.current.getBoundingClientRect();
+    setLabels(fingerings.map(({ visualIndex, cue, color }) => {
+      const note = noteBounds(notes[visualIndex]);
+      return { visualIndex, cue, color, left: note.left + note.width / 2 - canvas.left };
+    }));
+  }, [fingerings, notes]);
+
+  useLayoutEffect(() => {
+    if (!notes) return undefined;
     const current = events[index];
-    const completedUntil = current?.visualIndex ?? notes.length;
-    notes.forEach((note, position) => {
-      note.classList.toggle('played-note', position < completedUntil);
-      note.classList.toggle('current-note', position === current?.visualIndex);
-    });
+    if (!timed) {
+      const completedUntil = current?.visualIndex ?? notes.length;
+      notes.forEach((note, position) => {
+        note.classList.toggle('played-note', position < completedUntil);
+        note.classList.toggle('current-note', position === current?.visualIndex);
+      });
+    }
     const element = current && notes[current.visualIndex];
     if (!element) {
       setHighlight(null);
-      return;
+      return undefined;
     }
     const viewport = viewportRef.current;
     const canvas = canvasRef.current.getBoundingClientRect();
-    const head = element.querySelector('.vf-notehead') || element;
-    const note = head.getBoundingClientRect();
+    const note = noteBounds(element);
+    if (timed) element.classList.add('current-note');
     setHighlight({
       left: note.left + note.width / 2 - canvas.left,
       top: note.top + note.height / 2 - canvas.top,
     });
     revealNote(viewport, note);
-  }, [events, index, notes]);
+    return timed ? () => element.classList.remove('current-note') : undefined;
+  }, [events, index, notes, timed]);
 
   return (
-    <div className="score-viewport" ref={viewportRef} tabIndex={0} aria-label="Scrollable sheet music">
+    <div className={timed ? 'score-viewport score-viewport-timed' : 'score-viewport'}
+      ref={viewportRef} tabIndex={0} aria-label="Scrollable sheet music">
       <div className="score-canvas" ref={canvasRef}>
-        {highlight && notes && <span className="score-highlight" style={highlight} aria-hidden="true" />}
+        {timed && notes && (
+          <div className="score-fingerings" aria-hidden="true">
+            {labels.map(({ visualIndex, cue, color, left }) => (
+              <span key={visualIndex} style={{ left, background: color }}>{formatFingerMarker(cue)}</span>
+            ))}
+          </div>
+        )}
+        {highlight && notes && (timed
+          ? <span className="score-playhead" style={{ left: highlight.left }} aria-hidden="true" />
+          : <span className="score-highlight" style={highlight} aria-hidden="true" />)}
         <div className="notation" ref={notationRef} />
       </div>
     </div>
   );
 }
+
+export default memo(ScoreView);

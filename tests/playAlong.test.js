@@ -6,11 +6,12 @@ import { DOMParser } from '@xmldom/xmldom';
 import { readMidiFile } from '../src/music/midiFile.js';
 import { readScore } from '../src/music/musicXml.js';
 import { projectNote } from '../src/playAlong/highway.js';
-import { readMusicXmlTrack } from '../src/playAlong/musicXmlTrack.js';
+import { readMusicXmlTrack, writtenSymbolAt } from '../src/playAlong/musicXmlTrack.js';
 import { getNotesInRange, makeTimeline, playbackPosition } from '../src/playAlong/timeline.js';
 import { startTransport } from '../src/playAlong/transport.js';
 
 const { Midi } = midiPackage;
+const parseXml = (source) => new DOMParser().parseFromString(source, 'application/xml');
 const fixture = readFileSync(new URL('../public/samples/four-string-warm-up.mid', import.meta.url));
 const readFixture = () => readMidiFile(Uint8Array.from(fixture).buffer, 'Fixture');
 const near = (actual, expected) => assert.ok(Math.abs(actual - expected) < 1e-7, `${actual} ≈ ${expected}`);
@@ -58,7 +59,7 @@ test('MusicXML uses an offset tempo change inside a tie and preserves written re
       <note><pitch><step>A</step><alter>-1</alter><octave>4</octave></pitch><duration>4</duration></note>
     </measure></part>
   </score-partwise>`;
-  const score = readScore(xml, 'Fixture', (source) => new DOMParser().parseFromString(source, 'application/xml'));
+  const score = readScore(xml, 'Fixture', parseXml);
   const track = readMusicXmlTrack(score, 'V');
   const { notes } = makeTimeline(track);
   assert.equal(notes.length, 2);
@@ -68,6 +69,35 @@ test('MusicXML uses an offset tempo change inside a tie and preserves written re
   assert.equal(notes[1].fingeringCue.label, 'Low 4');
   near(notes[0].end, 1.75);
   near(notes[1].start, 1.75 + 1 / 3);
+
+  const { symbols } = track.notation;
+  assert.deepEqual(symbols.map(({ kind, visualIndex }) => [kind, visualIndex]), [
+    ['note', 0], ['note', 1], ['rest', 2], ['note', 3],
+  ]);
+  near(symbols[1].start, 0.75);
+  assert.equal(writtenSymbolAt(symbols, 0.74), 0);
+  assert.equal(writtenSymbolAt(symbols, 0.75), 1);
+  assert.equal(writtenSymbolAt(symbols, 1.75), 2);
+  assert.equal(writtenSymbolAt(symbols, notes[1].start), 3);
+  assert.equal(writtenSymbolAt(symbols, -0.05), -1);
+  assert.equal(writtenSymbolAt(symbols, track.duration), -1);
+  assert.equal(writtenSymbolAt(symbols, 0), 0);
+});
+
+test('the score-backed warm-up resolves both selectable parts and their fingerings', () => {
+  const file = new URL('../public/demos/four-string-warm-up.musicxml', import.meta.url);
+  const score = readScore(readFileSync(file, 'utf8'), 'Warm-up', parseXml);
+  const [melody, openStrings] = score.parts.map(({ id }) => readMusicXmlTrack(score, id));
+  near(melody.duration, 12.4);
+  near(openStrings.duration, 12.4);
+  assert.equal(melody.notation.symbols.length, 27);
+  assert.deepEqual(melody.notation.symbols.slice(4, 8).map(({ label }) => label), ['E4', 'F4', 'F♯4', 'G4']);
+  near(melody.notation.symbols[6].start, 2.9 + 1 / 6);
+  assert.deepEqual(makeTimeline(openStrings).notes.slice(0, 4).map(({ fingeringCue }) => fingeringCue.string),
+    ['G', 'D', 'A', 'E']);
+  const scoredFourthFinger = makeTimeline(melody).notes.find(({ fingeringCue }) => fingeringCue?.marked);
+  assert.equal(scoredFourthFinger.fingeringCue.finger, 4);
+  assert.equal(scoredFourthFinger.fingeringCue.string, 'D');
 });
 
 test('overlaps and pitches beyond first position keep their sound but have visible limitations', () => {

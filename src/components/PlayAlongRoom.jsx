@@ -4,7 +4,7 @@ import { readMusicXmlTrack } from '../playAlong/musicXmlTrack.js';
 import { makeTimeline } from '../playAlong/timeline.js';
 import PlayAlongPlayer from './PlayAlongPlayer.jsx';
 
-const DEMO_URL = `${import.meta.env.BASE_URL}samples/four-string-warm-up.mid`;
+const DEMO_URL = `${import.meta.env.BASE_URL}demos/four-string-warm-up.musicxml`;
 const MAX_FILE_SIZE = 2 * 1024 * 1024;
 
 async function fromMidi(buffer, title) {
@@ -40,7 +40,7 @@ export default function PlayAlongRoom({ active, currentScore }) {
     setStatus({ busy: true, error: '' });
     void fetch(DEMO_URL, { signal: controller.signal }).then(async (response) => {
       if (!response.ok) throw new Error('The demo could not be opened. Import a file to start.');
-      const demo = await fromMidi(await response.arrayBuffer(), 'Four-string warm-up');
+      const demo = fromScore(readScore(await response.text(), 'Four-string warm-up'));
       if (loadId === request.current && !controller.signal.aborted) select(demo, loadId);
     }).catch((error) => {
       if (loadId === request.current && !controller.signal.aborted) {
@@ -54,7 +54,8 @@ export default function PlayAlongRoom({ active, currentScore }) {
     if (!selection) return null;
     const track = selection.tracks.find(({ id }) => id === selection.trackId);
     try {
-      return { timeline: makeTimeline(track.score ? readMusicXmlTrack(track.score, track.id) : track) };
+      const timedTrack = track.score ? readMusicXmlTrack(track.score, track.id) : track;
+      return { timeline: makeTimeline(timedTrack), notation: timedTrack.notation };
     } catch (error) {
       return { error: error.message };
     }
@@ -105,8 +106,8 @@ export default function PlayAlongRoom({ active, currentScore }) {
         <div className="playalong-track">
           <h2>{selection.title}</h2>
           <label>
-            <span>{selection.tracks.some(({ score }) => score) ? 'Part' : 'Melody track'}</span>
-            <select value={selection.trackId} onChange={(event) => {
+            <span id="playalong-track-label">{selection.tracks.some(({ score }) => score) ? 'Part' : 'Melody track'}</span>
+            <select aria-labelledby="playalong-track-label" value={selection.trackId} onChange={(event) => {
               const trackId = event.target.value;
               setSelection({ ...selection, trackId });
             }}>
@@ -115,7 +116,10 @@ export default function PlayAlongRoom({ active, currentScore }) {
           </label>
         </div>
       )}
-      {result?.timeline && <PlayAlongPlayer key={`${selection.loadId}:${selection.trackId}`} timeline={result.timeline} />}
+      {result?.timeline && (
+        <PlayAlongPlayer key={`${selection.loadId}:${selection.trackId}`}
+          timeline={result.timeline} notation={result.notation} />
+      )}
     </section>
   );
 }

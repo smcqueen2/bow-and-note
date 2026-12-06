@@ -30,10 +30,10 @@ const FIRST_POSITION = [
  * Find a first-position fingering in standard tuning, using the highest eligible string.
  * Score markings constrain that choice. Rests and pitches without a match have no cue.
  * @param {import('./musicXml.js').ScoreEvent} event
- * @param {boolean} useSpelling Prefer a compatible placement based on the written note name.
+ * @param {{useSpelling?: boolean}} options Prefer a compatible placement based on the written note name.
  * @returns {FingerCue|null}
  */
-export function getViolinFingering(event, useSpelling = false) {
+export function getViolinFingering(event, { useSpelling = false } = {}) {
   if (event?.kind !== 'note') return null;
   const { finger, stringNumber } = event.fingering ?? {};
 
@@ -54,4 +54,11 @@ export function getViolinFingering(event, useSpelling = false) {
     }
   }
   return null;
+}
+
+/** Use one compact label on the highway, fingerboard and timed score. */
+export function formatFingerMarker({ finger, label }) {
+  if (label.startsWith('Low')) return `${finger}L`;
+  if (label.startsWith('High')) return `${finger}H`;
+  return String(finger);
 }

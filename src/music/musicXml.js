@@ -190,6 +190,7 @@ export function extractPart(document, { timed = false } = {}) {
 
   const events = [];
   const tempoChanges = [];
+  const writtenEvents = [];
   let quarter = 0;
   let visualIndex = 0;
   let divisions;
@@ -221,21 +222,23 @@ export function extractPart(document, { timed = false } = {}) {
       visualIndex += 1;
       if (child(entry, 'rest')) {
         if (openTie) throw fail('A tie ends before this rest without a matching tied note.');
-        events.push({ ...position, kind: 'rest', label: 'Rest' });
+        const rest = { ...position, kind: 'rest', label: 'Rest' };
+        events.push(rest);
+        if (timed) writtenEvents.push(rest);
         return;
       }
 
       const pitch = readPitch(entry, fail);
       const { starts, stops } = tieTypes(entry);
+      const note = { ...position, ...pitch, kind: 'note', fingering: readFingering(entry) };
+      if (timed) writtenEvents.push(note);
       if (stops) {
         if (!openTie || openTie.midi !== pitch.midi) throw fail('A tie has no matching note of the same pitch.');
         openTie.durationQuarters += durationQuarters;
         openTie.visualCount += 1;
       } else {
         if (openTie) throw fail('A tie is missing its continuation.');
-        events.push({
-          ...position, ...pitch, kind: 'note', fingering: readFingering(entry),
-        });
+        events.push(timed ? { ...note } : note);
       }
       openTie = starts ? events.at(-1) : null;
     });
@@ -246,5 +249,5 @@ export function extractPart(document, { timed = false } = {}) {
   if (!timed && events.some(({ frequency }) => frequency < DETECTION_RANGE.min || frequency > DETECTION_RANGE.max)) {
     warnings.push('Some pitches are outside the detection range. Use Next for those notes.');
   }
-  return { events, visualCount: visualIndex, noteCount, warnings, ...(timed && { tempoChanges }) };
+  return { events, visualCount: visualIndex, noteCount, warnings, ...(timed && { tempoChanges, writtenEvents }) };
 }

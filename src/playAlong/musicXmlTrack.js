@@ -1,14 +1,14 @@
 import { documentForPart, extractPart } from '../music/musicXml.js';
 
-/** Convert the existing written event sequence using a tempo map in quarter-note units. */
+/** Keep individual written symbols for inspection and combine ties for playback. */
 export function readMusicXmlTrack(score, partId) {
-  const { events, tempoChanges, warnings } = extractPart(documentForPart(score, partId), { timed: true });
+  const document = documentForPart(score, partId);
+  const { events, tempoChanges, warnings, writtenEvents } = extractPart(document, { timed: true });
   const changes = [{ quarter: 0, bpm: 120 }, ...tempoChanges.sort((a, b) => a.quarter - b.quarter)];
   let seconds = 0;
   let quarter = 0;
   let changeIndex = 0;
 
-  // Event boundaries are visited in order, including both ends of ties spanning a tempo change.
   const advanceTo = (target) => {
     let next = changes[changeIndex + 1];
     while (next && next.quarter <= target + 1e-9) {
@@ -23,11 +23,29 @@ export function readMusicXmlTrack(score, partId) {
   };
 
   let writtenQuarter = 0;
-  const timedEvents = events.map((event) => {
-    const start = advanceTo(writtenQuarter);
+  const symbols = writtenEvents.map((event) => {
+    const start = seconds;
     writtenQuarter += event.durationQuarters;
     return { ...event, start, end: advanceTo(writtenQuarter) };
   });
+  const timedEvents = events.map((event) => ({
+    ...event,
+    start: symbols[event.visualIndex].start,
+    end: symbols[event.visualIndex + event.visualCount - 1].end,
+  }));
   if (!tempoChanges.length) warnings.push('This score has no numeric tempo marking. Playback uses 120 BPM.');
-  return { events: timedEvents, duration: seconds, warnings };
+  return { events: timedEvents, duration: seconds, warnings, notation: { document, symbols } };
+}
+
+/** Resolve each written symbol across the half-open interval where the score shows it. */
+export function writtenSymbolAt(symbols, position) {
+  if (position < 0 || position >= symbols.at(-1)?.end) return -1;
+  let low = 0;
+  let high = symbols.length;
+  while (low < high) {
+    const mid = Math.floor((low + high) / 2);
+    if (symbols[mid].end <= position) low = mid + 1;
+    else high = mid;
+  }
+  return low < symbols.length ? low : -1;
 }
