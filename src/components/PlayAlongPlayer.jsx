@@ -107,6 +107,8 @@ export default function PlayAlongPlayer({ timeline, notation }) {
             <label className="highway-speed">
               <span>Speed</span>
               <select value={speed} onChange={changeSpeed} disabled={waiting}>
+                <option value="0.1">10%</option>
+                <option value="0.25">25%</option>
                 <option value="0.5">50%</option>
                 <option value="0.75">75%</option>
                 <option value="1">100%</option>
