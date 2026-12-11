@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import usePlayAlong from '../hooks/usePlayAlong.js';
+import usePlayerFullscreen from '../hooks/usePlayerFullscreen.js';
 import { formatFingerMarker } from '../music/violinFingering.js';
 import { STRING_COLORS } from '../playAlong/highway.js';
 import { getNotesInRange } from '../playAlong/timeline.js';
 import { Fingerboard } from './FingerGuide.jsx';
+import Icon from './Icon.jsx';
 import PlayAlongScore from './PlayAlongScore.jsx';
 import NoteHighway from './NoteHighway.jsx';
 
@@ -15,6 +17,7 @@ function clockLabel(seconds, precise = false) {
 }
 
 export default function PlayAlongPlayer({ timeline, notation }) {
+  const { playerRef, buttonRef, expanded, inPage, toggleFullscreen } = usePlayerFullscreen();
   const { position, remaining, status, error, currentPosition, play, stop, seek } = usePlayAlong(timeline);
   const [speed, setSpeed] = useState(1);
   const [countIn, setCountIn] = useState(false);
@@ -60,14 +63,23 @@ export default function PlayAlongPlayer({ timeline, notation }) {
   }
 
   return (
-    <>
+    <div className="playalong-player" ref={playerRef} data-expanded={expanded || undefined}
+      data-has-score={Boolean(notation) || undefined} role={inPage ? 'dialog' : undefined}
+      aria-modal={inPage || undefined} aria-label={inPage ? 'Play-along player' : undefined}>
       <div className="playalong-board">
         <div className="highway-toolbar">
           <div className="highway-cue" style={cue ? { '--cue-color': STRING_COLORS[cue.string] } : undefined}>
             {active && <strong>{active.label}</strong>}
             <span>{cueLabel}</span>
           </div>
-          <span className="highway-legend">0 open · L low · H high</span>
+          <div className="highway-toolbar-controls">
+            <span className="highway-legend">0 open · L low · H high</span>
+            <button className="button highway-secondary highway-fullscreen" type="button" ref={buttonRef}
+              onClick={toggleFullscreen}>
+              <Icon name={expanded ? 'collapse' : 'expand'} size={17} />
+              {expanded ? 'Exit fullscreen' : 'Fullscreen'}
+            </button>
+          </div>
         </div>
         <div className="playalong-visuals">
           <NoteHighway timeline={timeline} position={position} speed={speed} remaining={remaining}
@@ -119,6 +131,6 @@ export default function PlayAlongPlayer({ timeline, notation }) {
       </div>
       {error && <p className="inline-message load-error" role="alert">{error}</p>}
       {timeline.warnings.map((warning) => <p className="inline-message" key={warning}>{warning}</p>)}
-    </>
+    </div>
   );
 }

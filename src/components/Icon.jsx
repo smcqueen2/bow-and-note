@@ -7,6 +7,8 @@ const paths = {
   restart: <><path d="M4 11a8 8 0 1 1 2 6m-2-11v5h5" /></>,
   pause: <path d="M9 5v14m6-14v14" />,
   play: <path d="m9 5 10 7-10 7z" />,
+  expand: <path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5" />,
+  collapse: <path d="M4 9h5V4m6 0v5h5M9 20v-5H4m16 0h-5v5" />,
   stop: <rect x="6" y="6" width="12" height="12" rx="2" />,
   check: <path d="m5 12 4 4L19 6" />,
   info: <><circle cx="12" cy="12" r="9" /><path d="M12 11v5m0-8h.01" /></>,
